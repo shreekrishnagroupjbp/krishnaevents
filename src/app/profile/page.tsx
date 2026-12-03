@@ -11,17 +11,14 @@ import {
   UserCircle2,
 } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { ProfileShimmer } from "@/components/ui/ShimmerSkeletons";
 import type { DietaryPreference, UserProfile } from "@/types";
 
 export default function ProfilePage() {
   const { user, loading, signInWithGoogle, saveProfile } = useAuth();
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-[#7A1C4B]" />
-      </div>
-    );
+    return <ProfileShimmer />;
   }
 
   if (!user) {

@@ -51,7 +51,7 @@ export function EventCard({ event }: { event: EventItem }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-3xl border border-[#EADCD4] bg-[#F8EFEA] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
       {/* Cover Image */}
-      <Link href={eventHref} className="relative block aspect-[16/10] overflow-hidden">
+      <Link href={eventHref} className="shimmer-box relative block aspect-[16/10] overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={resolveMediaImageUrl(event.coverImageUrl)}

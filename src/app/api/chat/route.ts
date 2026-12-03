@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
               ...messages,
             ],
             temperature: 0.4,
-            max_tokens: 550,
+            max_tokens: 650,
           }),
           signal: controller.signal,
         });
@@ -87,6 +87,9 @@ export async function POST(req: NextRequest) {
         clearTimeout(timeoutId);
 
         if (!res.ok) {
+          console.warn(
+            `[Krishna AI] ${providerConfig.provider} (${model}) returned HTTP ${res.status}`
+          );
           // If the primary model is unavailable/decommissioned, try the next fallback model
           if (res.status === 400 || res.status === 404) {
             continue;

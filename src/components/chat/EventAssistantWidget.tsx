@@ -24,7 +24,7 @@ interface ChatMessage {
 
 const STARTER_PROMPTS = [
   "Upcoming events batao",
-  "Kitty party & picnic details?",
+  "Dress code & seats kitni bachi?",
   "Booking aur pass kaise milega?",
   "Organizer contact & WhatsApp",
 ];
@@ -33,7 +33,7 @@ const INITIAL_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Namaste! Main **Krishna AI** hoon — aapki event concierge.\nMujhse upcoming kitty parties, picnics, ticket prices, venues, ya booking & pass ke baare mein kuch bhi poochhein!",
+    "Namaste! Main **Krishna AI** hoon — aapka event concierge.\nMujhse upcoming kitty parties, picnics, ticket prices, venues, ya booking & pass ke baare mein kuch bhi poochhein!",
 };
 
 let messageSeq = 0;
@@ -369,9 +369,13 @@ export function EventAssistantWidget() {
 
             {sending && (
               <div className="flex items-start">
-                <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-[#EADCD4] bg-[#F8EFEA]/75 px-3.5 py-2.5 text-xs text-[#57534E]">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7A1C4B]" />
-                  <span>Soch rahi hoon...</span>
+                <div className="w-56 space-y-2 rounded-2xl rounded-bl-sm border border-[#EADCD4] bg-[#F8EFEA]/85 px-3.5 py-2.5 text-xs text-[#57534E]">
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7A1C4B]" />
+                    <span className="font-medium">Soch raha hoon...</span>
+                  </div>
+                  <div className="shimmer-box h-2.5 w-full rounded-full" />
+                  <div className="shimmer-box h-2.5 w-3/4 rounded-full" />
                 </div>
               </div>
             )}

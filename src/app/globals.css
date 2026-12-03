@@ -102,3 +102,35 @@ h1, h2, h3, h4, .font-display {
 .animate-ken-burns {
   animation: kenBurnsSlow 14s ease-out infinite alternate;
 }
+
+@keyframes shimmerSweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer-box {
+  background: linear-gradient(
+    110deg,
+    #f3e7e0 18%,
+    #fffdf9 38%,
+    #eadcd4 52%,
+    #f3e7e0 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerSweep 1.65s ease-in-out infinite;
+}
+
+.shimmer-dark {
+  background: linear-gradient(
+    110deg,
+    rgba(255, 253, 249, 0.08) 18%,
+    rgba(255, 253, 249, 0.22) 38%,
+    rgba(255, 253, 249, 0.08) 58%
+  );
+  background-size: 200% 100%;
+  animation: shimmerSweep 1.65s ease-in-out infinite;
+}

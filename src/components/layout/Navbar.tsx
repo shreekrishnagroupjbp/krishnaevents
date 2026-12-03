@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -36,14 +37,7 @@ export function Navbar() {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         {/* Brand with public/logo/logo.png */}
         <Link href="/" className="group flex items-center gap-3">
-          <div className="h-11 w-11 overflow-hidden rounded-xl border border-[#EADCD4] bg-[#FFFDF9] shadow-sm transition-transform duration-300 group-hover:scale-105">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logo/logo.png"
-              alt="Krishna Events Logo"
-              className="h-full w-full object-cover"
-            />
-          </div>
+          <BrandLogo className="h-12 w-12 sm:h-[52px] sm:w-[52px] transition-transform duration-300 group-hover:scale-105" />
           <div>
             <span className="font-display block text-xl font-bold tracking-tight text-[#1C1917]">
               Krishna Events
@@ -85,7 +79,7 @@ export function Navbar() {
         {/* Auth Action */}
         <div className="hidden items-center gap-3 md:flex">
           {loading ? (
-            <div className="h-9 w-28 animate-pulse rounded-full bg-[#F8EFEA]" />
+            <div className="shimmer-box h-9 w-28 rounded-full border border-[#EADCD4]/70" />
           ) : user ? (
             <div className="flex items-center gap-2.5">
               <Link

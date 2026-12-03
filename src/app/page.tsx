@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Images,
-  Loader2,
   MapPin,
   Phone,
   QrCode,
@@ -20,6 +19,10 @@ import { listEvents, listMediaItems } from "@/lib/firebase/db";
 import { resolveMediaImageUrl } from "@/lib/drive-url";
 import { UpcomingEventsSection } from "@/components/events/UpcomingEventsSection";
 import { MediaGallerySection } from "@/components/gallery/MediaGallerySection";
+import {
+  EventsSectionShimmer,
+  GallerySectionShimmer,
+} from "@/components/ui/ShimmerSkeletons";
 import { useAuth } from "@/components/providers/AuthProvider";
 import type { EventItem, MediaItem } from "@/types";
 
@@ -244,11 +247,15 @@ export default function HomePage() {
               </div>
 
               <div className="mt-4 flex items-center justify-between border-t border-white/15 pt-3.5 text-xs">
-                <span className="text-[#F8EFEA]/80">
-                  {media.length > 0
-                    ? `${media.length} Memories in Gallery`
-                    : "Curated Social Experiences"}
-                </span>
+                {loading ? (
+                  <span className="shimmer-dark inline-block h-4 w-36 rounded-full" />
+                ) : (
+                  <span className="text-[#F8EFEA]/80">
+                    {media.length > 0
+                      ? `${media.length} Memories in Gallery`
+                      : "Curated Social Experiences"}
+                  </span>
+                )}
                 <Link
                   href="/gallery"
                   className="inline-flex items-center gap-1.5 font-semibold text-[#F5D68E] transition hover:underline"
@@ -305,10 +312,10 @@ export default function HomePage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-[#7A1C4B]" />
-          <p className="mt-3 text-sm text-[#57534E]">Loading upcoming celebrations...</p>
-        </div>
+        <>
+          <EventsSectionShimmer />
+          <GallerySectionShimmer compact={true} />
+        </>
       ) : (
         <>
           <UpcomingEventsSection events={events} />

@@ -17,6 +17,7 @@ import { getEventByIdOrSlug } from "@/lib/firebase/db";
 import { resolveMediaImageUrl } from "@/lib/drive-url";
 import { formatEventDate, formatINR } from "@/lib/format";
 import { BookingForm } from "./BookingForm";
+import { EventDetailShimmer } from "@/components/ui/ShimmerSkeletons";
 import type { EventItem } from "@/types";
 
 export function EventDetailClient({
@@ -52,11 +53,7 @@ export function EventDetailClient({
   }, [slugOrId]);
 
   if (loading) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-16">
-        <div className="h-96 animate-pulse rounded-3xl bg-[#F8EFEA]" />
-      </div>
-    );
+    return <EventDetailShimmer />;
   }
 
   if (!event) {

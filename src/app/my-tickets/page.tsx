@@ -2,10 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarHeart, Loader2, Sparkles, Ticket } from "lucide-react";
+import { CalendarHeart, Sparkles, Ticket } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { listUserRegistrations } from "@/lib/firebase/db";
 import { EventTicketCard } from "@/components/tickets/EventTicketCard";
+import { TicketsListShimmer } from "@/components/ui/ShimmerSkeletons";
 import type { Registration } from "@/types";
 
 export default function MyTicketsPage() {
@@ -82,9 +83,7 @@ export default function MyTicketsPage() {
       </div>
 
       {loading ? (
-        <div className="mt-12 flex items-center justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-[#7A1C4B]" />
-        </div>
+        <TicketsListShimmer />
       ) : !user ? (
         <div className="mt-10 rounded-3xl border border-[#EADCD4] bg-[#F8EFEA] p-12 text-center">
           <Sparkles className="mx-auto h-10 w-10 text-[#7A1C4B]" />

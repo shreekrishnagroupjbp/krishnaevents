@@ -56,15 +56,17 @@ function GalleryThumb({
   }
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt={item.title}
-      onError={() => setFailed(true)}
-      className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${
-        featured ? "min-h-[280px]" : ""
-      }`}
-    />
+    <div className="shimmer-box h-full w-full">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={item.title}
+        onError={() => setFailed(true)}
+        className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${
+          featured ? "min-h-[280px]" : ""
+        }`}
+      />
+    </div>
   );
 }
 

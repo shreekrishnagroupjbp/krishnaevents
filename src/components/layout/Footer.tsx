@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Heart, MapPin, Phone, Sparkles, User } from "lucide-react";
+import { MapPin, Phone, Sparkles, User } from "lucide-react";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export function Footer() {
   return (
@@ -8,14 +9,7 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 overflow-hidden rounded-xl border border-[#EADCD4] bg-[#FFFDF9]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/logo/logo.png"
-                  alt="Krishna Events Logo"
-                  className="h-full w-full object-cover"
-                />
-              </div>
+              <BrandLogo className="h-12 w-12" />
               <span className="font-display text-xl font-bold text-[#1C1917]">
                 Krishna Events
               </span>
@@ -94,7 +88,15 @@ export function Footer() {
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[#EADCD4] pt-6 text-xs text-[#57534E] sm:flex-row">
           <p>© {new Date().getFullYear()} Krishna Events, Jabalpur. All rights reserved.</p>
           <p className="inline-flex items-center gap-1">
-            Crafted with <Heart className="h-3.5 w-3.5 fill-[#7A1C4B] text-[#7A1C4B]" /> for joyful gatherings
+            Developed by{" "}
+            <a
+              href="https://softmax.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#7A1C4B] underline decoration-[#C89B3C]/70 underline-offset-2 transition hover:text-[#5E1439]"
+            >
+              softmax.in
+            </a>
           </p>
         </div>
       </div>
