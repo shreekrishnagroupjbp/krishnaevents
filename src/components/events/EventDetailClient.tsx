@@ -14,7 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { getEventByIdOrSlug } from "@/lib/firebase/db";
-import { resolveMediaImageUrl } from "@/lib/drive-url";
+import { handleDriveImageError, resolveMediaImageUrl } from "@/lib/drive-url";
 import { formatEventDate, formatINR } from "@/lib/format";
 import { BookingForm } from "./BookingForm";
 import { EventDetailShimmer } from "@/components/ui/ShimmerSkeletons";
@@ -36,14 +36,21 @@ export function EventDetailClient({
 
   useEffect(() => {
     let active = true;
-    getEventByIdOrSlug(slugOrId)
+    let decodedSlug = slugOrId;
+    try {
+      decodedSlug = decodeURIComponent(slugOrId);
+    } catch {
+      decodedSlug = slugOrId;
+    }
+    getEventByIdOrSlug(decodedSlug)
       .then((found) => {
         if (!active) return;
         if (found) {
           setEvent(found);
-          setActiveImage((prev) => prev || found.coverImageUrl);
+          setActiveImage((prev) => prev || found.coverImageUrl || "");
         }
       })
+      .catch(() => {})
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -166,8 +173,16 @@ export function EventDetailClient({
             <div className="relative aspect-[16/10] overflow-hidden rounded-3xl border border-[#EADCD4] bg-[#F8EFEA] shadow-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
+                key={activeImage || event.coverImageUrl}
                 src={resolveMediaImageUrl(activeImage || event.coverImageUrl)}
                 alt={event.title}
+                referrerPolicy="no-referrer"
+                onError={(e) =>
+                  handleDriveImageError(
+                    e.currentTarget,
+                    activeImage || event.coverImageUrl
+                  )
+                }
                 className="h-full w-full object-cover"
               />
               <div className="absolute left-4 top-4 flex flex-wrap gap-2">
@@ -200,6 +215,8 @@ export function EventDetailClient({
                     <img
                       src={imgUrl}
                       alt={`${event.title} preview ${idx + 1}`}
+                      referrerPolicy="no-referrer"
+                      onError={(e) => handleDriveImageError(e.currentTarget, imgUrl)}
                       className="h-full w-full object-cover"
                     />
                   </button>

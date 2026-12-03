@@ -15,7 +15,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { formatDateTime, formatEventDate, formatINR } from "@/lib/format";
-import { resolveMediaImageUrl } from "@/lib/drive-url";
+import { handleDriveImageError, resolveMediaImageUrl } from "@/lib/drive-url";
 import { downloadCelebrationTicketPng } from "@/lib/ticket-generator";
 import type { Registration } from "@/types";
 
@@ -106,6 +106,10 @@ export function EventTicketCard({ registration }: { registration: Registration }
               <img
                 src={resolveMediaImageUrl(registration.eventCoverUrl)}
                 alt={registration.eventTitle}
+                referrerPolicy="no-referrer"
+                onError={(e) =>
+                  handleDriveImageError(e.currentTarget, registration.eventCoverUrl)
+                }
                 className="h-32 w-full shrink-0 rounded-2xl border border-[#EADCD4] object-cover sm:h-28 sm:w-36"
               />
             )}

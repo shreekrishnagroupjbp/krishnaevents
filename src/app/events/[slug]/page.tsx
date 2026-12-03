@@ -1,31 +1,8 @@
 import type { Metadata } from "next";
-import { getFirebaseAdmin } from "@/lib/firebase/admin";
+import { findServerEvent } from "@/lib/server-events";
 import { EventDetailClient } from "@/components/events/EventDetailClient";
-import type { EventItem } from "@/types";
 
-async function findServerEvent(slugOrId: string): Promise<EventItem | null> {
-  const admin = getFirebaseAdmin();
-  if (!admin) return null;
-
-  try {
-    const byId = await admin.db.collection("events").doc(slugOrId).get();
-    if (byId.exists) {
-      return { ...(byId.data() as EventItem), id: byId.id };
-    }
-    const bySlug = await admin.db
-      .collection("events")
-      .where("slug", "==", slugOrId)
-      .limit(1)
-      .get();
-    if (!bySlug.empty) {
-      const doc = bySlug.docs[0];
-      return { ...(doc.data() as EventItem), id: doc.id };
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -39,12 +16,14 @@ export async function generateMetadata({
       title: "Event Details",
     };
   }
+  const summary = (event.subtitle || event.description || "").slice(0, 140);
+  const location = [event.venueName, event.city].filter(Boolean).join(", ");
   return {
-    title: event.title,
-    description: `${event.subtitle || event.description.slice(0, 140)} — ${event.venueName}, ${event.city}`,
+    title: event.title || "Event Details",
+    description: location ? `${summary} — ${location}` : summary,
     openGraph: {
-      title: `${event.title} | Krishna Events`,
-      description: `${event.date} • ${event.time} • ${event.venueName}`,
+      title: `${event.title || "Event Details"} | Krishna Events`,
+      description: [event.date, event.time, event.venueName].filter(Boolean).join(" • "),
       images: event.coverImageUrl ? [{ url: event.coverImageUrl }] : [],
     },
   };

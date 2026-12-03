@@ -1,5 +1,3 @@
-import { FieldValue } from "firebase-admin/firestore";
-import { getMessaging } from "firebase-admin/messaging";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 
 const ADMIN_ALERT_CHANNEL_ID = "krishna_events_admin_alerts";
@@ -9,11 +7,15 @@ export async function sendAdminFcmNotification(params: {
   body: string;
   data?: Record<string, string>;
 }): Promise<{ sent: boolean; successCount?: number; reason?: string }> {
-  const admin = getFirebaseAdmin();
+  const admin = await getFirebaseAdmin();
   if (!admin) {
     return { sent: false, reason: "FIREBASE_ADMIN_NOT_CONFIGURED" };
   }
 
+  const [{ FieldValue }, { getMessaging }] = await Promise.all([
+    import("firebase-admin/firestore"),
+    import("firebase-admin/messaging"),
+  ]);
   const messaging = getMessaging(admin.app);
 
   // Collect all registered FCM tokens from active admin users in Firestore

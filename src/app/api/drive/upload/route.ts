@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
 
     let mediaDocId: string | null = null;
     if (saveToGallery) {
-      const admin = getFirebaseAdmin();
+      const admin = await getFirebaseAdmin();
       if (admin) {
         const docId = `med-${Date.now().toString(36)}`;
         const now = new Date().toISOString();

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import {
   extractDriveFileIdFromUrl,
+  handleDriveImageError,
   resolveDriveEmbedUrl,
   resolveDriveViewUrl,
   resolveMediaImageUrl,
@@ -61,7 +62,18 @@ function GalleryThumb({
       <img
         src={src}
         alt={item.title}
-        onError={() => setFailed(true)}
+        referrerPolicy="no-referrer"
+        onError={(e) => {
+          if (
+            !handleDriveImageError(
+              e.currentTarget,
+              item.thumbnailUrl || item.url,
+              item.driveFileId
+            )
+          ) {
+            setFailed(true);
+          }
+        }}
         className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${
           featured ? "min-h-[280px]" : ""
         }`}
@@ -385,6 +397,14 @@ export function MediaGallerySection({
                   key={activeImageSrc}
                   src={activeImageSrc}
                   alt={activeItem.title}
+                  referrerPolicy="no-referrer"
+                  onError={(e) =>
+                    handleDriveImageError(
+                      e.currentTarget,
+                      activeItem.url || activeItem.thumbnailUrl,
+                      activeItem.driveFileId
+                    )
+                  }
                   className="max-h-[68vh] w-auto object-contain"
                 />
               )}

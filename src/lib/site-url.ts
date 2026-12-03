@@ -41,7 +41,7 @@ export async function resolveSiteUrl(): Promise<string> {
   }
 
   try {
-    const admin = getFirebaseAdmin();
+    const admin = await getFirebaseAdmin();
     if (admin) {
       const snap = await admin.db.collection("app_config").doc("site").get();
       const storedUrl = normalizeOrigin(

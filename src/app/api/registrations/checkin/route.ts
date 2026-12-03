@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const admin = getFirebaseAdmin();
+    const admin = await getFirebaseAdmin();
     if (!admin) {
       return NextResponse.json(
         {

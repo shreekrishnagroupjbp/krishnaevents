@@ -1,6 +1,5 @@
 import nodemailer, { type SendMailOptions } from "nodemailer";
 import { formatDateTime, formatEventDate, formatINR } from "@/lib/format";
-import { generateTicketPngBuffer } from "@/lib/server-ticket-image";
 import type { Registration } from "@/types";
 
 export function isEmailConfigured(): boolean {
@@ -235,7 +234,13 @@ export async function sendTicketApprovedEmail(params: {
     ""
   ).replace(/\/+$/, "");
 
-  const ticketPng = await generateTicketPngBuffer(reg);
+  let ticketPng: Buffer | null = null;
+  try {
+    const { generateTicketPngBuffer } = await import("@/lib/server-ticket-image");
+    ticketPng = await generateTicketPngBuffer(reg);
+  } catch (err) {
+    console.warn("Ticket PNG generation failed for email, sending without attachment:", err);
+  }
   const ticketFilename = `Krishna-Events-Pass-${reg.id}.png`;
   const downloadUrl = baseUrl
     ? `${baseUrl}/api/tickets/${encodeURIComponent(reg.id)}/image?download=1`
@@ -294,12 +299,16 @@ export async function sendTicketApprovedEmail(params: {
               }
             </table>
 
-            <div style="margin: 18px 0; text-align: center;">
-              <p style="margin: 0 0 10px; font-size: 13px; font-weight: 700; color: #7A1C4B;">
-                Your Official Entry Pass (Attached &amp; Ready to Download)
-              </p>
-              <img src="cid:krishna-ticket-pass" alt="Krishna Events Entry Pass ${escapeHtml(reg.id)}" style="max-width: 340px; width: 100%; border-radius: 18px; border: 1px solid #EADCD4;" />
-            </div>
+            ${
+              ticketPng
+                ? `<div style="margin: 18px 0; text-align: center;">
+                    <p style="margin: 0 0 10px; font-size: 13px; font-weight: 700; color: #7A1C4B;">
+                      Your Official Entry Pass (Attached &amp; Ready to Download)
+                    </p>
+                    <img src="cid:krishna-ticket-pass" alt="Krishna Events Entry Pass ${escapeHtml(reg.id)}" style="max-width: 340px; width: 100%; border-radius: 18px; border: 1px solid #EADCD4;" />
+                  </div>`
+                : ""
+            }
 
             <div style="text-align: center; margin-top: 18px;">
               ${
@@ -329,21 +338,23 @@ export async function sendTicketApprovedEmail(params: {
         </div>
       </div>
     `,
-    attachments: [
-      {
-        filename: ticketFilename,
-        content: ticketPng,
-        contentType: "image/png",
-        cid: "krishna-ticket-pass",
-        contentDisposition: "inline",
-      },
-      {
-        filename: ticketFilename,
-        content: ticketPng,
-        contentType: "image/png",
-        contentDisposition: "attachment",
-      },
-    ],
+    attachments: ticketPng
+      ? [
+          {
+            filename: ticketFilename,
+            content: ticketPng,
+            contentType: "image/png",
+            cid: "krishna-ticket-pass",
+            contentDisposition: "inline",
+          },
+          {
+            filename: ticketFilename,
+            content: ticketPng,
+            contentType: "image/png",
+            contentDisposition: "attachment",
+          },
+        ]
+      : undefined,
   });
 }
 

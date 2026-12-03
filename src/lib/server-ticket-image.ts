@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import JsBarcode from "jsbarcode";
-import { Resvg } from "@resvg/resvg-js";
 import { extractDriveFileIdFromUrl } from "@/lib/drive-url";
 import { formatEventDate, formatINR } from "@/lib/format";
 import type { Registration } from "@/types";
@@ -322,6 +321,7 @@ export async function generateTicketPngBuffer(
   <circle cx="${cardX + cardW}" cy="${stubY}" r="22" fill="#FFFDF9"/>
 </svg>`;
 
+  const { Resvg } = await import("@resvg/resvg-js");
   const resvg = new Resvg(svg, {
     fitTo: { mode: "width", value: width },
     font: { loadSystemFonts: true },

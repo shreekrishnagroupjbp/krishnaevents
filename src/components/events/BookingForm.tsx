@@ -22,6 +22,7 @@ import {
   type GlobalAppSettings,
 } from "@/lib/firebase/db";
 import { formatINR } from "@/lib/format";
+import { handleDriveImageError, resolveMediaImageUrl } from "@/lib/drive-url";
 import type { DietaryPreference, EventItem, Registration } from "@/types";
 
 export function BookingForm({
@@ -468,8 +469,12 @@ export function BookingForm({
                 {event.paymentQrImageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={event.paymentQrImageUrl}
+                    src={resolveMediaImageUrl(event.paymentQrImageUrl)}
                     alt="Payment QR Code"
+                    referrerPolicy="no-referrer"
+                    onError={(e) =>
+                      handleDriveImageError(e.currentTarget, event.paymentQrImageUrl)
+                    }
                     className="h-44 w-44 rounded-lg object-contain"
                   />
                 ) : qrDataUrl ? (

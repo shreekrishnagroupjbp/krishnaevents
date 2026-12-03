@@ -1,12 +1,25 @@
 import { Readable } from "node:stream";
-import { google, type drive_v3 } from "googleapis";
+import type { drive_v3 } from "googleapis";
 
 export type DriveFolderCategory = "events" | "gallery" | "payments";
+
+function normalizeDrivePrivateKey(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  let key = raw.trim();
+  if (
+    (key.startsWith('"') && key.endsWith('"')) ||
+    (key.startsWith("'") && key.endsWith("'"))
+  ) {
+    key = key.slice(1, -1);
+  }
+  return key.replace(/\\\\n/g, "\n").replace(/\\n/g, "\n").replace(/\r\n/g, "\n");
+}
 
 export function isDriveConfigured(): boolean {
   const email = (process.env.GOOGLE_DRIVE_CLIENT_EMAIL || "").trim().toLowerCase();
   return Boolean(
-    email.endsWith(".gserviceaccount.com") && process.env.GOOGLE_DRIVE_PRIVATE_KEY
+    email.endsWith(".gserviceaccount.com") &&
+      normalizeDrivePrivateKey(process.env.GOOGLE_DRIVE_PRIVATE_KEY)
   );
 }
 
@@ -22,9 +35,9 @@ export function getDriveFolderId(category: DriveFolderCategory): string | undefi
   }
 }
 
-export function getDriveClient(): drive_v3.Drive {
-  const clientEmail = process.env.GOOGLE_DRIVE_CLIENT_EMAIL;
-  const privateKey = process.env.GOOGLE_DRIVE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+export async function getDriveClient(): Promise<drive_v3.Drive> {
+  const clientEmail = process.env.GOOGLE_DRIVE_CLIENT_EMAIL?.trim();
+  const privateKey = normalizeDrivePrivateKey(process.env.GOOGLE_DRIVE_PRIVATE_KEY);
 
   if (!clientEmail || !privateKey) {
     throw new Error(
@@ -32,6 +45,7 @@ export function getDriveClient(): drive_v3.Drive {
     );
   }
 
+  const { google } = await import("googleapis");
   const auth = new google.auth.JWT({
     email: clientEmail,
     key: privateKey,
@@ -59,7 +73,7 @@ export async function uploadBufferToDrive(params: {
   mimeType: string;
   category: DriveFolderCategory;
 }): Promise<UploadedDriveFile> {
-  const drive = getDriveClient();
+  const drive = await getDriveClient();
   const folderId = getDriveFolderId(params.category);
 
   const res = await drive.files.create({
@@ -107,7 +121,7 @@ export async function uploadBufferToDrive(params: {
 }
 
 export async function deleteDriveFile(fileId: string): Promise<void> {
-  const drive = getDriveClient();
+  const drive = await getDriveClient();
   await drive.files.delete({
     fileId,
     supportsAllDrives: true,

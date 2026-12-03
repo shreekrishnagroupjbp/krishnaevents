@@ -12,7 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { formatEventDate, formatINR } from "@/lib/format";
-import { resolveMediaImageUrl } from "@/lib/drive-url";
+import { handleDriveImageError, resolveMediaImageUrl } from "@/lib/drive-url";
 import type { EventItem } from "@/types";
 
 export function EventCard({ event }: { event: EventItem }) {
@@ -56,6 +56,8 @@ export function EventCard({ event }: { event: EventItem }) {
         <img
           src={resolveMediaImageUrl(event.coverImageUrl)}
           alt={event.title}
+          referrerPolicy="no-referrer"
+          onError={(e) => handleDriveImageError(e.currentTarget, event.coverImageUrl)}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#1C1917]/55 via-transparent to-transparent" />

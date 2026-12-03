@@ -16,7 +16,7 @@ import {
   Ticket,
 } from "lucide-react";
 import { listEvents, listMediaItems } from "@/lib/firebase/db";
-import { resolveMediaImageUrl } from "@/lib/drive-url";
+import { handleDriveImageError, resolveMediaImageUrl } from "@/lib/drive-url";
 import { UpcomingEventsSection } from "@/components/events/UpcomingEventsSection";
 import { MediaGallerySection } from "@/components/gallery/MediaGallerySection";
 import {
@@ -117,6 +117,8 @@ export default function HomePage() {
               key={`${slide.url}-${idx}`}
               src={slide.url}
               alt={slide.title}
+              referrerPolicy="no-referrer"
+              onError={(e) => handleDriveImageError(e.currentTarget, slide.url)}
               className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ease-in-out ${
                 idx === activeSlide
                   ? "opacity-100 scale-100 animate-ken-burns"
@@ -240,6 +242,8 @@ export default function HomePage() {
                     <img
                       src={slide.url}
                       alt={slide.title}
+                      referrerPolicy="no-referrer"
+                      onError={(e) => handleDriveImageError(e.currentTarget, slide.url)}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
                     />
                   </button>

@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const admin = getFirebaseAdmin();
+    const admin = await getFirebaseAdmin();
     let reg = await loadRegistrationForServer(
       registrationId,
       extractBearerToken(req.headers.get("authorization"))

@@ -36,26 +36,30 @@ export async function POST(req: NextRequest) {
     }
 
     let reg: Registration | null = body.registration ?? null;
-    const admin = getFirebaseAdmin();
+    const admin = await getFirebaseAdmin();
     if (admin) {
-      const regRef = admin.db.collection("registrations").doc(registrationId);
-      const snap = await regRef.get();
-      if (snap.exists) {
-        const data = snap.data() as Registration & { bookingFcmSent?: boolean };
-        if (data.bookingFcmSent === true) {
-          return NextResponse.json(
-            { success: true, skipped: true },
-            { status: 200, headers: API_CORS_HEADERS }
+      try {
+        const regRef = admin.db.collection("registrations").doc(registrationId);
+        const snap = await regRef.get();
+        if (snap.exists) {
+          const data = snap.data() as Registration & { bookingFcmSent?: boolean };
+          if (data.bookingFcmSent === true) {
+            return NextResponse.json(
+              { success: true, skipped: true },
+              { status: 200, headers: API_CORS_HEADERS }
+            );
+          }
+          reg = { ...data, id: snap.id };
+          await regRef.set(
+            {
+              bookingFcmSent: true,
+              bookingFcmSentAt: new Date().toISOString(),
+            },
+            { merge: true }
           );
         }
-        reg = { ...data, id: snap.id };
-        await regRef.set(
-          {
-            bookingFcmSent: true,
-            bookingFcmSentAt: new Date().toISOString(),
-          },
-          { merge: true }
-        );
+      } catch (err) {
+        console.warn("event-registered Firestore Admin lookup failed:", err);
       }
     }
 

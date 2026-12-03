@@ -32,44 +32,48 @@ export async function POST(req: NextRequest) {
     }
 
     let shouldSendWelcomeEmail = body.isNewUser === true;
-    const admin = getFirebaseAdmin();
+    const admin = await getFirebaseAdmin();
     if (admin) {
-      const userRef = admin.db.collection("users").doc(uid);
-      const snap = await userRef.get();
-      const data = snap.exists ? snap.data() : undefined;
-      const lastLoginFcmAt =
-        typeof data?.lastLoginFcmAt === "string"
-          ? Date.parse(data.lastLoginFcmAt)
-          : 0;
-      if (lastLoginFcmAt && Date.now() - lastLoginFcmAt < 15000) {
-        return NextResponse.json(
-          { success: true, skippedDuplicate: true },
-          { status: 200, headers: API_CORS_HEADERS }
-        );
-      }
+      try {
+        const userRef = admin.db.collection("users").doc(uid);
+        const snap = await userRef.get();
+        const data = snap.exists ? snap.data() : undefined;
+        const lastLoginFcmAt =
+          typeof data?.lastLoginFcmAt === "string"
+            ? Date.parse(data.lastLoginFcmAt)
+            : 0;
+        if (lastLoginFcmAt && Date.now() - lastLoginFcmAt < 15000) {
+          return NextResponse.json(
+            { success: true, skippedDuplicate: true },
+            { status: 200, headers: API_CORS_HEADERS }
+          );
+        }
 
-      const alreadySentWelcome = data?.welcomeNotificationSent === true;
-      const nowIso = new Date().toISOString();
-      if (!alreadySentWelcome) {
-        shouldSendWelcomeEmail = true;
-        await userRef.set(
-          {
-            welcomeNotificationSent: true,
-            welcomeNotificationSentAt: nowIso,
-            lastLoginAt: nowIso,
-            lastLoginFcmAt: nowIso,
-          },
-          { merge: true }
-        );
-      } else {
-        shouldSendWelcomeEmail = false;
-        await userRef.set(
-          {
-            lastLoginAt: nowIso,
-            lastLoginFcmAt: nowIso,
-          },
-          { merge: true }
-        );
+        const alreadySentWelcome = data?.welcomeNotificationSent === true;
+        const nowIso = new Date().toISOString();
+        if (!alreadySentWelcome) {
+          shouldSendWelcomeEmail = true;
+          await userRef.set(
+            {
+              welcomeNotificationSent: true,
+              welcomeNotificationSentAt: nowIso,
+              lastLoginAt: nowIso,
+              lastLoginFcmAt: nowIso,
+            },
+            { merge: true }
+          );
+        } else {
+          shouldSendWelcomeEmail = false;
+          await userRef.set(
+            {
+              lastLoginAt: nowIso,
+              lastLoginFcmAt: nowIso,
+            },
+            { merge: true }
+          );
+        }
+      } catch (err) {
+        console.warn("user-registered Firestore Admin lookup failed:", err);
       }
     }
 

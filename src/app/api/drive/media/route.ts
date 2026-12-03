@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
+import { listCollectionViaRest, serializeFirestoreValue } from "@/lib/server-events";
 import { extractDriveFileId } from "@/lib/drive/client";
 import { API_CORS_HEADERS, verifyCaller } from "@/lib/api-auth";
 import type { EventCategory, MediaItem } from "@/types";
@@ -16,30 +17,32 @@ export async function OPTIONS() {
  */
 export async function GET() {
   try {
-    const admin = getFirebaseAdmin();
-    if (!admin) {
+    const admin = await getFirebaseAdmin();
+    if (admin) {
+      const snap = await admin.db
+        .collection("media")
+        .orderBy("createdAt", "desc")
+        .get();
+
+      const items = snap.docs.map((d) => ({
+        ...((serializeFirestoreValue(d.data()) as Record<string, unknown>) || {}),
+        id: d.id,
+      }));
       return NextResponse.json(
-        { source: "empty", items: [] },
+        { source: "firestore", items },
         { headers: API_CORS_HEADERS }
       );
     }
-
-    const snap = await admin.db
-      .collection("media")
-      .orderBy("createdAt", "desc")
-      .get();
-
-    const items = snap.docs.map((d) => ({ ...(d.data() as MediaItem), id: d.id }));
-    return NextResponse.json(
-      { source: "firestore", items },
-      { headers: API_CORS_HEADERS }
-    );
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to load media" },
-      { status: 500, headers: API_CORS_HEADERS }
-    );
+    console.warn("GET /api/drive/media admin failed, falling back to REST:", err);
   }
+
+  const items = await listCollectionViaRest<MediaItem>("media", 100);
+  items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  return NextResponse.json(
+    { source: items.length > 0 ? "firestore-rest" : "empty", items },
+    { headers: API_CORS_HEADERS }
+  );
 }
 
 /**
@@ -96,9 +99,9 @@ export async function POST(req: NextRequest) {
       createdAt: now,
     };
 
-    const admin = getFirebaseAdmin();
-    if (admin) {
-      await admin.db.collection("media").doc(id).set(record);
+    const savedAdmin = await getFirebaseAdmin();
+    if (savedAdmin) {
+      await savedAdmin.db.collection("media").doc(id).set(record);
     }
 
     return NextResponse.json(

@@ -90,7 +90,7 @@ export async function verifyCaller(req: NextRequest): Promise<VerifiedCaller> {
     const token = authHeader.slice(7).trim();
     if (!token) return { authorized: false, isAdmin: false };
 
-    const admin = getFirebaseAdmin();
+    const admin = await getFirebaseAdmin();
     if (admin) {
       try {
         const decoded = await admin.auth.verifyIdToken(token);

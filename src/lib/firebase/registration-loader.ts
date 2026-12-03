@@ -58,11 +58,15 @@ export async function loadRegistrationForServer(
   registrationId: string,
   bearerToken?: string
 ): Promise<Registration | null> {
-  const admin = getFirebaseAdmin();
-  if (admin) {
-    const snap = await admin.db.collection("registrations").doc(registrationId).get();
-    if (!snap.exists) return null;
-    return { ...(snap.data() as Registration), id: snap.id };
+  try {
+    const admin = await getFirebaseAdmin();
+    if (admin) {
+      const snap = await admin.db.collection("registrations").doc(registrationId).get();
+      if (!snap.exists) return null;
+      return { ...(snap.data() as Registration), id: snap.id };
+    }
+  } catch (err) {
+    console.warn("loadRegistrationForServer admin failed, falling back to REST:", err);
   }
 
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
