@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import JsBarcode from "jsbarcode";
 import { extractDriveFileIdFromUrl } from "@/lib/drive-url";
@@ -22,16 +22,20 @@ function getLogoDataUri(): string | null {
 async function fetchCoverDataUri(coverUrl?: string): Promise<string | null> {
   if (!coverUrl) return null;
   const driveId = extractDriveFileIdFromUrl(coverUrl);
-  const targetUrl = driveId
-    ? `https://lh3.googleusercontent.com/d/${encodeURIComponent(driveId)}=w1200`
-    : coverUrl;
+  const candidates = driveId
+    ? [
+        `https://lh3.googleusercontent.com/d/${encodeURIComponent(driveId)}=w1200`,
+        `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w1200`,
+      ]
+    : [coverUrl];
 
-  if (!targetUrl.startsWith("http://") && !targetUrl.startsWith("https://")) {
+  const primaryUrl = candidates[0];
+  if (!primaryUrl.startsWith("http://") && !primaryUrl.startsWith("https://")) {
     try {
       const localPath = path.join(
         process.cwd(),
         "public",
-        targetUrl.replace(/^\/+/, "")
+        primaryUrl.replace(/^\/+/, "")
       );
       const buf = readFileSync(localPath);
       const ext = path.extname(localPath).toLowerCase();
@@ -42,20 +46,29 @@ async function fetchCoverDataUri(coverUrl?: string): Promise<string | null> {
     }
   }
 
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch(targetUrl, { signal: controller.signal });
-    clearTimeout(timer);
-    if (!res.ok) return null;
-    const contentType = res.headers.get("content-type") || "image/jpeg";
-    if (!contentType.startsWith("image/")) return null;
-    const arrayBuffer = await res.arrayBuffer();
-    const buf = Buffer.from(arrayBuffer);
-    return `data:${contentType};base64,${buf.toString("base64")}`;
-  } catch {
-    return null;
+  for (const targetUrl of candidates) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      const res = await fetch(targetUrl, {
+        signal: controller.signal,
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        },
+      });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      const contentType = res.headers.get("content-type") || "image/jpeg";
+      if (!contentType.startsWith("image/")) continue;
+      const arrayBuffer = await res.arrayBuffer();
+      const buf = Buffer.from(arrayBuffer);
+      return `data:${contentType};base64,${buf.toString("base64")}`;
+    } catch {
+      // try next candidate
+    }
   }
+  return null;
 }
 
 function escapeXml(value: string): string {
@@ -321,10 +334,23 @@ export async function generateTicketPngBuffer(
   <circle cx="${cardX + cardW}" cy="${stubY}" r="22" fill="#FFFDF9"/>
 </svg>`;
 
+  const bundledFontPath = path.join(
+    process.cwd(),
+    "src",
+    "assets",
+    "fonts",
+    "Geist-Regular.ttf"
+  );
+  const fontFiles = existsSync(bundledFontPath) ? [bundledFontPath] : [];
+
   const { Resvg } = await import("@resvg/resvg-js");
   const resvg = new Resvg(svg, {
     fitTo: { mode: "width", value: width },
-    font: { loadSystemFonts: true },
+    font: {
+      fontFiles,
+      loadSystemFonts: true,
+      ...(fontFiles.length > 0 ? { defaultFontFamily: "Geist" } : {}),
+    },
   });
   const rendered = resvg.render();
   return Buffer.from(rendered.asPng());

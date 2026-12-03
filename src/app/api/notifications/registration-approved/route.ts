@@ -48,6 +48,16 @@ export async function POST(req: NextRequest) {
       reg = buildPartialRegistrationFallback(registrationId, body.registration, {
         status: "approved",
       });
+    } else if (reg && body.registration) {
+      reg = {
+        ...buildPartialRegistrationFallback(registrationId, body.registration, {
+          status: reg.status,
+        }),
+        ...Object.fromEntries(
+          Object.entries(reg).filter(([, v]) => v !== "" && v !== undefined && v !== null)
+        ),
+        id: registrationId,
+      } as Registration;
     }
 
     if (!reg) {

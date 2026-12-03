@@ -4,7 +4,7 @@ import type { Firestore } from "firebase-admin/firestore";
 
 let adminApp: App | null = null;
 
-function normalizePrivateKey(raw?: string): string | undefined {
+export function normalizePrivateKey(raw?: string): string | undefined {
   if (!raw) return undefined;
   let key = raw.trim();
   if (
