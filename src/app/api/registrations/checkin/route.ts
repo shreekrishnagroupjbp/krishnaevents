@@ -12,7 +12,7 @@ export async function OPTIONS() {
 
 /**
  * POST /api/registrations/checkin
- * Called by the Flutter Admin Mobile App when scanning a ticket's Code-128 barcode at the event entry gate.
+ * Called by the Flutte scanning a ticket's Code-128 barcode at the event entry gate.
  *
  * Body: { "registrationId": "SKE-2026-8412", "adminUid": "flutter-gate-1" }
  */
