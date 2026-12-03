@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "340851387608",
+    "project_id": "shreekridhnaevents",
+    "storage_bucket": "shreekridhnaevents.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:340851387608:android:0201bfc69f11c1bd10bbad",
+        "android_client_info": {
+          "package_name": "com.krishnaevents.krishna_events_admin"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "340851387608-ikig3hsu8k9ls72etunl4cu0i231tjp3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfXZqGaJSR34n8YtsHHbA0ckKz1zoWN1Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "340851387608-ikig3hsu8k9ls72etunl4cu0i231tjp3.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

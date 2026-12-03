@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@source not "../../mobile_application";
+
+:root {
+  --bg-ivory: #FFFDF9;
+  --bg-blush: #F8EFEA;
+  --accent-plum: #7A1C4B;
+  --accent-plum-dark: #5E1439;
+  --accent-green: #2E6F40;
+  --accent-gold: #C89B3C;
+  --text-charcoal: #1C1917;
+  --text-muted: #57534E;
+  --border-sand: #EADCD4;
+}
+
+@theme inline {
+  --color-ivory: var(--bg-ivory);
+  --color-blush: var(--bg-blush);
+  --color-plum: var(--accent-plum);
+  --color-plum-dark: var(--accent-plum-dark);
+  --color-botanical: var(--accent-green);
+  --color-gold: var(--accent-gold);
+  --color-charcoal: var(--text-charcoal);
+  --color-muted: var(--text-muted);
+  --color-sand: var(--border-sand);
+
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-ivory);
+  color: var(--text-charcoal);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+.surface-blush {
+  background-color: var(--bg-blush);
+  border: 1px solid var(--border-sand);
+}
+
+.card-elevated {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-sand);
+  box-shadow: 0 10px 30px -14px rgba(122, 28, 75, 0.09);
+}
+
+@keyframes fadeUpSoft {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.08) translate3d(-1%, -1%, 0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUpSoft 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-up-delay-1 {
+  animation: fadeUpSoft 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.animate-fade-up-delay-2 {
+  animation: fadeUpSoft 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+.animate-float-gentle {
+  animation: floatGentle 5s ease-in-out infinite;
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 14s ease-out infinite alternate;
+}
