@@ -4,17 +4,21 @@ import { generateTicketPngBuffer } from "@/lib/server-ticket-image";
 import type { Registration } from "@/types";
 
 export function isEmailConfigured(): boolean {
-  return Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
+  return Boolean(
+    process.env.SMTP_HOST?.trim() &&
+      process.env.SMTP_USER?.trim() &&
+      process.env.SMTP_PASS?.trim()
+  );
 }
 
 function getTransporter() {
+  const host = process.env.SMTP_HOST?.trim();
   const user = process.env.SMTP_USER?.trim();
   const pass = process.env.SMTP_PASS?.trim();
-  if (!user || !pass) {
+  if (!host || !user || !pass) {
     return null;
   }
 
-  const host = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
   const port = Number(process.env.SMTP_PORT || "465");
   const secure = process.env.SMTP_SECURE
     ? process.env.SMTP_SECURE === "true"
@@ -81,7 +85,8 @@ function formatBaseUrl(siteUrl?: string): string {
   return (
     siteUrl ||
     process.env.NEXT_PUBLIC_SITE_URL ||
-    "https://shreekridhnaevents.web.app"
+    process.env.URL ||
+    ""
   ).replace(/\/+$/, "");
 }
 
@@ -115,9 +120,13 @@ export async function sendWelcomeEmail(params: {
             <p style="margin: 0 0 22px; font-size: 14px; line-height: 1.6; color: #57534E;">
               Explore upcoming gatherings, reserve seats in seconds, and keep all your official entry passes in one place.
             </p>
-            <a href="${escapeHtml(baseUrl)}" style="display: inline-block; background: #7A1C4B; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 26px; border-radius: 999px;">
+            ${
+              baseUrl
+                ? `<a href="${escapeHtml(baseUrl)}" style="display: inline-block; background: #7A1C4B; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 26px; border-radius: 999px;">
               Explore Upcoming Events
-            </a>
+            </a>`
+                : ""
+            }
             <hr style="border: none; border-top: 1px solid #EADCD4; margin: 26px 0 16px;" />
             <p style="margin: 0; font-size: 12px; color: #57534E;">
               Hosted by <strong>Kajal Vishwakarma</strong> • +91 94796 27275 • Jabalpur
@@ -187,11 +196,15 @@ export async function sendBookingReceivedEmail(params: {
             <p style="margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #57534E;">
               Once Kajal Vishwakarma verifies your payment, your official downloadable entry pass image will be sent straight to your email and unlocked in <strong>My Passes</strong>.
             </p>
-            <div style="text-align: center;">
+            ${
+              baseUrl
+                ? `<div style="text-align: center;">
               <a href="${escapeHtml(`${baseUrl}/my-tickets`)}" style="display: inline-block; background: #7A1C4B; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 24px; border-radius: 999px;">
                 Check Booking Status
               </a>
-            </div>
+            </div>`
+                : ""
+            }
             <hr style="border: none; border-top: 1px solid #EADCD4; margin: 22px 0 14px;" />
             <p style="margin: 0; font-size: 12px; color: #57534E; text-align: center;">
               Krishna Events • Kajal Vishwakarma • +91 94796 27275
@@ -375,11 +388,15 @@ export async function sendTicketDeclinedEmail(params: {
             <p style="margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #57534E;">
               If this was a mistake or you have your payment receipt ready, please contact <strong>Kajal Vishwakarma</strong> on WhatsApp/Call at <strong>+91 94796 27275</strong> and we will resolve it right away.
             </p>
-            <div style="text-align: center;">
+            ${
+              baseUrl
+                ? `<div style="text-align: center;">
               <a href="${escapeHtml(`${baseUrl}/my-tickets`)}" style="display: inline-block; background: #7A1C4B; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 24px; border-radius: 999px;">
                 View My Passes
               </a>
-            </div>
+            </div>`
+                : ""
+            }
           </div>
         </div>
       </div>
@@ -471,11 +488,15 @@ export async function sendBulkAnnouncementEmail(params: {
               <div style="padding: 24px; background: #FFFDF9;">
                 <p style="margin: 0 0 12px; font-size: 15px;">Hi <strong>${safeName}</strong>,</p>
                 <div style="font-size: 14px; line-height: 1.65; color: #1C1917;">${safeBodyHtml}</div>
-                <div style="margin-top: 22px;">
+                ${
+                  baseUrl
+                    ? `<div style="margin-top: 22px;">
                   <a href="${escapeHtml(baseUrl)}" style="display: inline-block; background: #7A1C4B; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 14px; padding: 11px 24px; border-radius: 999px;">
                     Visit Krishna Events
                   </a>
-                </div>
+                </div>`
+                    : ""
+                }
                 <hr style="border: none; border-top: 1px solid #EADCD4; margin: 22px 0 14px;" />
                 <p style="margin: 0; font-size: 12px; color: #57534E;">
                   Krishna Events • Kajal Vishwakarma • +91 94796 27275

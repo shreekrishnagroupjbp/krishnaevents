@@ -1,8 +1,6 @@
 import { headers } from "next/headers";
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 
-const DEFAULT_SITE_URL = "https://shreekridhnaevents.web.app";
-
 function normalizeOrigin(raw?: string | null): string | null {
   if (!raw) return null;
   const trimmed = raw.trim().replace(/\/+$/, "");
@@ -55,5 +53,9 @@ export async function resolveSiteUrl(): Promise<string> {
     // ignore Firestore lookup issues
   }
 
-  return DEFAULT_SITE_URL;
+  return (
+    normalizeOrigin(process.env.URL) ||
+    normalizeOrigin(process.env.DEPLOY_PRIME_URL) ||
+    "http://localhost:3000"
+  );
 }

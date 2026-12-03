@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+# Allow public/non-secret identifiers (such as Firebase project ID, public client config,
+# SMTP host, and Drive client email) that Next.js inlines or shares with NEXT_PUBLIC_* vars,
+# while still scanning for all real private keys, passwords, and API secrets.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "FIREBASE_PROJECT_ID,NEXT_PUBLIC_FIREBASE_PROJECT_ID,NEXT_PUBLIC_ADMIN_EMAILS,NEXT_PUBLIC_SITE_URL,NEXT_PUBLIC_DEFAULT_UPI_ID,NEXT_PUBLIC_DEFAULT_UPI_NAME,NEXT_PUBLIC_FIREBASE_API_KEY,NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,NEXT_PUBLIC_FIREBASE_APP_ID,NEXT_PUBLIC_GOOGLE_CLIENT_ID,SMTP_HOST,SMTP_PORT,SMTP_SECURE,GOOGLE_DRIVE_CLIENT_EMAIL,GROQ_MODEL"

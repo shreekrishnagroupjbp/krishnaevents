@@ -3,7 +3,6 @@ import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-// import { EventAssistantWidget } from "@/components/chat/EventAssistantWidget";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -44,7 +43,6 @@ export default function RootLayout({
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
-          {/* <EventAssistantWidget /> */}
         </AuthProvider>
       </body>
     </html>
